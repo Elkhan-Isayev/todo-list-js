@@ -1,14 +1,14 @@
-//  Изменение кнопки сортировки
+//  Swap the sort button icon to reflect the next sort direction
 const changeSortIcon = (sortButtonType) => {
     if(sortButtonType == BOTTOM_SORT_BUTTON) {
         SVG_WRAPPER.innerHTML = TOP_SORT_ICON;
-    } 
+    }
     else if(sortButtonType == TOP_SORT_BUTTON){
         SVG_WRAPPER.innerHTML = BOTTOM_SORT_ICON;
     }
 }
 
-//  Определение типа сортировки (по возрастанию вниз, то return true)
+//  Detect the current sort direction (returns true when sorting ascending / arrow down)
 const getButtonType = () => {
     const svg = document.querySelector('.sort-button-wrapper svg');
     if(svg.id == 'polygon-bottom') {
@@ -17,104 +17,102 @@ const getButtonType = () => {
     }
     else {
         changeSortIcon(TOP_SORT_BUTTON);
-        return false; 
+        return false;
     }
 }
 
-//  Возврат массива, где каждый элемент content каждого input-а
+//  Collect the value of every task input into an array
 const getListContentArray = (inputsList) => {
     const result = [];
     inputsList.forEach(element => { result.push(element.value) });
     return result;
 }
 
-//  Размещение отсортированного массива внутри input-ов
+//  Write the sorted values back into the task inputs
 const addSortedArray = (inputs, sortedArray) => {
     let i = 0;
     inputs.forEach(element => { element.value = sortedArray[i++]; });
 }
 
-//  Обработка нажатия кнопки сортировки  
+//  Handle a click on the sort button
 const handleSortButtonClick = (e) => {
     const inputs        = document.querySelectorAll('.task-input-wrapper input');
     const isBottomSort  = getButtonType();
     const contentArray  = (getListContentArray(inputs)).sort();
     if(isBottomSort == true) {
-        // addSortedArray(inputs, contentArray.reverse());
         addSortedArray(inputs, contentArray);
     }
     else {
-        // addSortedArray(inputs, contentArray);
         addSortedArray(inputs, contentArray.reverse());
     }
 }
 
-//  Удаление элемента списка
+//  Delete a task from the list
 const deleteListItem = (e) => {
     let deleteButton  = e.target.parentElement;
     if(deleteButton.classList.contains('task-delete-icon')) {
-        deleteButton = deleteButton.children[0]; 
+        deleteButton = deleteButton.children[0];
     }
-    const listItem = deleteButton.parentElement.parentElement.parentElement;   
+    const listItem = deleteButton.parentElement.parentElement.parentElement;
     deleteButton.removeEventListener('mousedown', deleteListItem);
     UL_LIST.removeChild(listItem);
 }
 
-//  Добавление элементу списка, которого перемещаем в данный момент, класс dragging
+//  Mark the item currently being dragged with the "dragging" class
 const dragListItemStart = (e) => {
     const dragLi = e.target.parentElement.parentElement;
     dragLi.classList.add('dragging');
 }
 
-//  Удаление класса dragging у улемента перемещенного нами
+//  Remove the "dragging" class once the drag ends
 const dragListItemEnd = (e) => {
     const dragLi = e.target.parentElement.parentElement;
     dragLi.classList.remove('dragging');
 }
 
-//  Возвращение ближайшего li под clientY. В случае его отсуствия return null
+//  Find the list item closest below the cursor (clientY), or null if there is none
 const getDragAfterElement = (clientY) => {
-    const draggableListItems = [...UL_LIST.querySelectorAll('.list-item:not(.dragging)')];  //  Список li которые неподвижны
-    return draggableListItems.reduce((closest, child) => {                                  //  Начинаем обход массива из li
-        const box = child.getBoundingClientRect();                                          //  Получаем прямоугольник li элемента
-        const offset = clientY - box.top - box.height / 2;                                  //  Отступ между курсором и серединой li 
-        if(offset < 0 && offset > closest.offset) {                                         //  Если курсор находимся над li и li ближайший
-            return { offset: offset, element: child }                                       //  То возвращаем новый ближайший элемент
+    const draggableListItems = [...UL_LIST.querySelectorAll('.list-item:not(.dragging)')];  //  All items that are not being dragged
+    return draggableListItems.reduce((closest, child) => {                                  //  Walk through the static items
+        const box = child.getBoundingClientRect();                                          //  Bounding box of the current item
+        const offset = clientY - box.top - box.height / 2;                                  //  Distance from cursor to the item's middle
+        if(offset < 0 && offset > closest.offset) {                                         //  Cursor is above this item and it is the closest so far
+            return { offset: offset, element: child }                                       //  Make it the new closest element
         }
-        else {                                                                              //  Если курсор находится на li
-            return closest;                                                                 //  Возвращаем предидущий ближайший li
+        else {                                                                              //  Otherwise
+            return closest;                                                                 //  Keep the previous closest item
         }
-    }, { offset: Number.NEGATIVE_INFINITY });                                               //  Стартовая макс. низкая, ближ. стал первый 
+    }, { offset: Number.NEGATIVE_INFINITY });                                               //  Start very low so the first match wins
 }
 
-//  Обработка перемешения li внутри ul 
+//  Reposition the dragged item inside the list as the cursor moves
 const dragOver = (e) => {
-    e.preventDefault();                                                                     //  Исправление курсора
-    const afterElement = getDragAfterElement(e.clientY).element;                            //  Забираем ближайший элемент
-    const draggingItem = document.querySelector('.dragging');                               //  Забираем элемент который сейчас перемещаем
-    
-    if(afterElement == null) {                                                              //  Если ближайший пустой
-        UL_LIST.appendChild(draggingItem);                                                  //  То добавляем li внутрь ul
+    e.preventDefault();                                                                     //  Allow dropping (fixes the cursor)
+    const afterElement = getDragAfterElement(e.clientY).element;                            //  The item to insert before
+    const draggingItem = document.querySelector('.dragging');                               //  The item being dragged
+
+    if(afterElement == null) {                                                              //  No item below the cursor
+        UL_LIST.appendChild(draggingItem);                                                  //  Append to the end of the list
     }
-    else {                                                                                  //  В противном случае
-        UL_LIST.insertBefore(draggingItem, afterElement);                                   //  Добавляем li перед ближайшим li
+    else {                                                                                  //  Otherwise
+        UL_LIST.insertBefore(draggingItem, afterElement);                                   //  Insert before the closest item
     }
 }
 
-//  Добавление li в список
+//  Create a new task and append it to the list
 const addListItem = (e) => {
-    const listItem = document.createElement('li');                                                  //  Создание li
-    listItem.classList.add('list-item');                                                            //  Добавление класса для li
-    listItem.innerHTML = LIST_ITEM_CONTENT;                                                         //  Добавление контента          
-    listItem.querySelector('.drag-icon-wrapper').setAttribute('draggable', true);                   //  Добавление атрибута иконке сдвига
-    listItem.addEventListener('dragstart', dragListItemStart);                                      //  Инициализация обработчика начала сдвига для li
-    listItem.addEventListener('dragend', dragListItemEnd);                                          //  Инициализация обработчика конца сдвига для li
-    listItem.querySelector('.task-delete-icon svg').addEventListener('mousedown', deleteListItem);  //  Инициализация обработчика кнопки удаления li
-    UL_LIST.appendChild(listItem);                                                                  //  Добавление li в ul
-    setTimeout(()=> { UL_LIST.querySelector('li:last-child .task-input').focus(); }, 0);            //  Добавление фокуса на созданный input
+    const listItem = document.createElement('li');                                                  //  Create the <li>
+    listItem.classList.add('list-item');                                                            //  Add the list item class
+    listItem.innerHTML = LIST_ITEM_CONTENT;                                                         //  Fill in the task markup
+    listItem.querySelector('.drag-icon-wrapper').setAttribute('draggable', true);                   //  Make the drag handle draggable
+    listItem.addEventListener('dragstart', dragListItemStart);                                      //  Wire up the drag start handler
+    listItem.addEventListener('dragend', dragListItemEnd);                                          //  Wire up the drag end handler
+    listItem.querySelector('.task-delete-icon svg').addEventListener('mousedown', deleteListItem);  //  Wire up the delete button
+    UL_LIST.appendChild(listItem);                                                                  //  Append the task to the list
+    setTimeout(()=> { UL_LIST.querySelector('li:last-child .task-input').focus(); }, 0);            //  Focus the new task's input
 }
 
-addListItem();                                                                                      //  Добавление первого пустого li
-document.querySelector('.sort-button-wrapper').addEventListener('click', handleSortButtonClick);    //  Добавление обработчика для сортировки
-document.querySelector('.add-button-wrapper button').addEventListener('mousedown', addListItem);    //  Добавление обработчика для создания li  
-UL_LIST.addEventListener('dragover', dragOver);                                                     //  Добавление обработчика для перемещения внутри ul    
+addListItem();                                                                                      //  Start with one empty task
+document.querySelector('.sort-button-wrapper').addEventListener('click', handleSortButtonClick);    //  Sort button handler
+document.querySelector('.add-button-wrapper button').addEventListener('mousedown', addListItem);    //  Add button handler
+UL_LIST.addEventListener('dragover', dragOver);                                                     //  Drag-and-drop reordering handler

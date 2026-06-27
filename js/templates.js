@@ -1,7 +1,7 @@
-//  Разметка кнопки сортировки вверх
-const TOP_SORT_ICON         = 
+//  Markup for the "sort ascending" (arrow up) icon
+const TOP_SORT_ICON         =
 `
-<svg width="25" height="15" viewBox="0 0 25 15" fill="none" id="polygon-top">
+<svg width="25" height="15" viewBox="0 0 25 15" fill="none" id="polygon-top" aria-label="Sort tasks">
     <rect x="5" y="15" width="2.5" height="12.5" transform="rotate(-180 5 15)"/>
     <rect x="10" y="3.75" width="2.5" height="7.5" transform="rotate(-90 10 3.75)"/>
     <rect x="10" y="8.75" width="2.5" height="10" transform="rotate(-90 10 8.75)"/>
@@ -9,19 +9,19 @@ const TOP_SORT_ICON         =
     <path d="M3.75 6.55671e-07L6.99759 4.6875L0.502404 4.6875L3.75 6.55671e-07Z"/>
 </svg>
 `;
-//  Разметка кнопки сортивки вниз
-const BOTTOM_SORT_ICON      = 
+//  Markup for the "sort descending" (arrow down) icon
+const BOTTOM_SORT_ICON      =
 `
-<svg width="25" height="15" viewBox="0 0 25 15" fill="none" id="polygon-bottom">
+<svg width="25" height="15" viewBox="0 0 25 15" fill="none" id="polygon-bottom" aria-label="Sort tasks">
     <rect x="2.5" width="2.5" height="12.5"/>
     <rect x="10" y="3.75" width="2.5" height="7.5" transform="rotate(-90 10 3.75)"/>
     <rect x="10" y="8.75" width="2.5" height="10" transform="rotate(-90 10 8.75)"/>
     <rect x="10" y="13.75" width="2.5" height="15" transform="rotate(-90 10 13.75)"/>
     <path d="M3.75 15L0.502405 10.3125L6.9976 10.3125L3.75 15Z"/>
-</svg> 
+</svg>
 `;
-//  Разметка контента внутри li
-const LIST_ITEM_CONTENT     = 
+//  Markup for a single task (the contents of one <li>)
+const LIST_ITEM_CONTENT     =
 `
 <div class="list-item-content-wrapper">
     <div class="drag-icon-wrapper">
@@ -40,7 +40,7 @@ const LIST_ITEM_CONTENT     =
 </div>
 `;
 
-const BOTTOM_SORT_BUTTON    = 'typeBottom';                                     //  Глобальное обозначение сортировки вверх  
-const TOP_SORT_BUTTON       = 'typeTop';                                        //  Глобальное обозначение сортировки вниз
-const SVG_WRAPPER           = document.querySelector('.sort-button-wrapper');   //  Глобальное обозначение обертки над кнопкой сортировки
-const UL_LIST               = document.querySelector('ul');                     //  Глобальное обозначение списка
+const BOTTOM_SORT_BUTTON    = 'typeBottom';                                     //  Identifier for the descending (arrow down) state
+const TOP_SORT_BUTTON       = 'typeTop';                                        //  Identifier for the ascending (arrow up) state
+const SVG_WRAPPER           = document.querySelector('.sort-button-wrapper');   //  Wrapper that holds the sort button icon
+const UL_LIST               = document.querySelector('ul');                     //  The task list (<ul>)
